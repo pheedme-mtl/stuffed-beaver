@@ -1,0 +1,27 @@
+[project]
+name = "stuffedbeaver"
+version = "4.5"
+description = "Stuffed Beaver - Linux Archive Manager"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-or-later" }
+authors = [
+    { name = "Hakim Industries", email = "hakim@hakimindustries.com" },
+]
+keywords = ["archive", "zip", "rar", "7z", "gtk", "manager"]
+classifiers = [
+    "Environment :: X11 Applications :: GTK",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Archiving :: Compression",
+]
+
+[project.urls]
+Homepage = "https://hakimindustries.com/stuffedbeaver"
+Bug_Reports = "https://hakimindustries.com/stuffedbeaver/issues"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

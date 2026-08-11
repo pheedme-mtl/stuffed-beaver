@@ -1,0 +1,26 @@
+Package: stuffedbeaver
+Version: __VERSION__
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libgtk-3-0, gir1.2-gtk-3.0, libc6 (>= 2.31)
+Recommends: p7zip-full, lzip, cabextract, zstd, xz-utils, bzip2, lzop, rar, unrar, arj, lha, lcab, nomarch, arc
+Suggests: python3-fuse
+Installed-Size: 64000
+Maintainer: Hakim Industries <hakim@hakimindustries.com>
+Homepage: https://hakimindustries.com/stuffedbeaver
+Description: Stuffed Beaver - Linux Archive Manager
+ Stuffed to the rim and dripping: a GTK3 Linux archive manager
+ supporting 37+ archive formats (ZIP, 7Z, RAR, TAR, CPIO, ARJ, ZOO,
+ LZIP, Zstandard, GZIP, BZIP2, XZ, LZMA, Compress, ISO, SquashFS, WIM,
+ DMS, DEB, RPM and more).
+ .
+ This package ships the PyInstaller compiled binary with Python and
+ all Python dependencies bundled. No Python installation is required.
+ .
+ Features include a commit-based add/delete workflow, parallel
+ multi-core processing (DAMM), FUSE archive mounting, in-archive
+ full-text search, batch format conversion, per-file progress with ETA
+ and a detachable progress window.
+ .
+ Missing archive tools are auto-installed on first use.

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.spec.bak
+
+# Virtual environment
+venv/
+.venv/
+
+# Downloaded / compiled third-party CLI tools
+bin/
+
+# Build output
+out/
+work/
+dist/
+*.deb
+*.buildinfo
+*.changes
+
+# Test archives and fixtures
+ARK_formatstest/
+*.adf
+*.iso
+
+# Dev / debug scripts
+debug_*.py
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Stuffed Beaver
+GenericName=Archive Manager
+Comment=Stuffed to the rim and dripping — Linux Archive Manager
+Comment[de]=Linux-Archivverwaltung
+Exec=stuffed-beaver %U
+Icon=stuffed-beaver
+Terminal=false
+Categories=Utility;Archiving;Compression;GTK;
+MimeType=application/zip;application/x-7z-compressed;application/x-rar;application/x-tar;application/gzip;application/x-bzip2;application/x-xz;application/x-zstd;application/x-cpio;application/x-archive;application/x-deb;application/x-rpm;
+Keywords=archive;compression;zip;rar;7z;extract;compress;tar;
+StartupNotify=true

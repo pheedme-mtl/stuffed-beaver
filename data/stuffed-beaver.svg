@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6f4f"/>
+      <stop offset="1" stop-color="#1f4f38"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5a32"/>
+      <stop offset="1" stop-color="#6b4226"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="#1a3d2c" stroke-width="3"/>
+  <!-- ears -->
+  <circle cx="38" cy="34" r="12" fill="#6b4226"/>
+  <circle cx="38" cy="34" r="6" fill="#4c2f1b"/>
+  <circle cx="90" cy="34" r="12" fill="#6b4226"/>
+  <circle cx="90" cy="34" r="6" fill="#4c2f1b"/>
+  <!-- head -->
+  <ellipse cx="64" cy="58" rx="34" ry="30" fill="url(#fur)"/>
+  <!-- cheeks / muzzle -->
+  <ellipse cx="64" cy="70" rx="20" ry="16" fill="#d9a35a"/>
+  <!-- eyes -->
+  <circle cx="50" cy="54" r="5" fill="#1a1a1a"/>
+  <circle cx="78" cy="54" r="5" fill="#1a1a1a"/>
+  <circle cx="51.5" cy="52.5" r="1.8" fill="#fff"/>
+  <circle cx="79.5" cy="52.5" r="1.8" fill="#fff"/>
+  <!-- nose -->
+  <ellipse cx="64" cy="62" rx="5" ry="3.5" fill="#2a2a2a"/>
+  <!-- buck teeth -->
+  <rect x="57" y="70" width="5.5" height="9" rx="1.5" fill="#f5f0e6"/>
+  <rect x="65.5" y="70" width="5.5" height="9" rx="1.5" fill="#f5f0e6"/>
+  <!-- whiskers -->
+  <line x1="22" y1="64" x2="42" y2="68" stroke="#3c2a18" stroke-width="2" stroke-linecap="round"/>
+  <line x1="22" y1="72" x2="42" y2="70" stroke="#3c2a18" stroke-width="2" stroke-linecap="round"/>
+  <line x1="106" y1="64" x2="86" y2="68" stroke="#3c2a18" stroke-width="2" stroke-linecap="round"/>
+  <line x1="106" y1="72" x2="86" y2="70" stroke="#3c2a18" stroke-width="2" stroke-linecap="round"/>
+  <!-- box / archive tray -->
+  <rect x="24" y="92" width="80" height="22" rx="5" fill="#c8a04a"/>
+  <rect x="24" y="88" width="80" height="8" rx="4" fill="#e0b95f"/>
+  <rect x="58" y="98" width="12" height="8" rx="2" fill="#a87f38"/>
+</svg>
