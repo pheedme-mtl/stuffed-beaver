@@ -8,6 +8,9 @@
 #
 set -euo pipefail
 
+# Reproducible builds: default to 0755 dirs / 0644 files regardless of umask.
+umask 022
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
@@ -37,18 +40,15 @@ make_doc_dir() {
     local root="$1"
     local doc_dir="$root/usr/share/doc/${PKG}"
     mkdir -p "$doc_dir"
-    cp LICENSE "$doc_dir/copyright"
-    gzip -9cn CHANGELOG.md > "$doc_dir/changelog.gz" 2>/dev/null || true
-    if command -v git >/dev/null 2>&1; then
-        git log --oneline --no-merges 2>/dev/null | head -100 > /tmp/changelog-git
-        if [ -s /tmp/changelog-git ]; then
-            gzip -9cn /tmp/changelog-git > "$doc_dir/changelog.Debian.gz"
-            rm -f /tmp/changelog-git
-        fi
-    fi
+    cp packaging/copyright "$doc_dir/copyright"
+    cp LICENSE "$doc_dir/LICENSE"
+    [ -f CHANGELOG.md ] && gzip -9nc CHANGELOG.md > "$doc_dir/changelog.gz"
+    [ -f packaging/debian-changelog ] && \
+        gzip -9nc packaging/debian-changelog > "$doc_dir/changelog.Debian.gz"
     printf '%s\n' \
-        'This package was made with dh-style helpers but assembled directly' \
-        'with dpkg-deb. See LICENSE for the full GPL-3.0 text.' \
+        'This package was assembled directly with dpkg-deb.' \
+        'Licensed under the GNU General Public License v3 or later;' \
+        'the full text is in /usr/share/common-licenses/GPL-3.' \
         > "$doc_dir/README.Debian"
 }
 
@@ -62,6 +62,9 @@ install_common() {
     # fallback icon for non-icon-theme desktops
     mkdir -p "$root/usr/share/pixmaps"
     cp data/stuffed-beaver.svg "$root/usr/share/pixmaps/stuffed-beaver.svg"
+    # man page (installed for /usr/bin/stuffed-beaver in both packages)
+    mkdir -p "$root/usr/share/man/man1"
+    gzip -9nc packaging/stuffed-beaver.1 > "$root/usr/share/man/man1/stuffed-beaver.1.gz"
 }
 
 install_control() {
@@ -70,7 +73,8 @@ install_control() {
     local ctl="$root/DEBIAN"
     mkdir -p "$ctl"
     cp -r "$src"/* "$ctl/"
-    chmod 755 "$ctl"/postinst "$ctl"/prerm
+    chmod 755 "$ctl"/postinst 2>/dev/null || true
+    chmod 755 "$ctl"/prerm 2>/dev/null || true
     sed -i "s/__VERSION__/${VERSION}/" "$ctl/control"
 }
 
@@ -84,11 +88,26 @@ install_cli_tools() {
             if [ -f "bin/$t" ] || [ -L "bin/$t" ]; then
                 cp -P "bin/$t" "$tdir/"
                 chmod 755 "$tdir/$t" 2>/dev/null || true
+                # the symlink (rar) resolves to the target which we strip below
+                if [ -f "$tdir/$t" ]; then
+                    strip --strip-unneeded "$tdir/$t" 2>/dev/null || true
+                fi
                 copied=$((copied + 1))
             fi
         done
     fi
     return 0
+}
+
+normalize_perms() {
+    local root="$1"
+    # DEB payload files should be 0644, dirs 0755; re-apply exec bits after.
+    find "$root" -type d -exec chmod 755 {} +
+    find "$root" -type f -exec chmod 644 {} +
+    chmod 755 "$root/DEBIAN/postinst" 2>/dev/null || true
+    chmod 755 "$root/usr/bin/stuffed-beaver" 2>/dev/null || true
+    chmod 755 "$root/usr/lib/${PKG}/stuffed-beaver" 2>/dev/null || true
+    chmod 755 "$root/usr/lib/${PKG}/bin"/* 2>/dev/null || true
 }
 
 # ==========================================================================
@@ -100,13 +119,13 @@ mkdir -p "$CLASSIC_ROOT/usr/bin" "$CLASSIC_ROOT/usr/lib/${PKG}"
 
 install_common "$CLASSIC_ROOT"
 install_control "$CLASSIC_ROOT" "packaging/classic/DEBIAN"
-install_cli_tools "$CLASSIC_ROOT"
 
 for m in $APP_MODULES; do
     [ -f "$m" ] && cp "$m" "$CLASSIC_ROOT/usr/lib/${PKG}/"
 done
 install -m 755 packaging/classic/stuffed-beaver "$CLASSIC_ROOT/usr/bin/stuffed-beaver"
 make_doc_dir "$CLASSIC_ROOT"
+normalize_perms "$CLASSIC_ROOT"
 
 # Installed-Size is auto-estimated from the tree
 INSTALLED_SIZE="$(du -sk "$CLASSIC_ROOT" | cut -f1)"
@@ -147,6 +166,10 @@ install_cli_tools "$PYI_ROOT"
 cp -r "dist/stuffed-beaver/." "$PYI_ROOT/usr/lib/${PKG}/"
 chmod 755 "$PYI_ROOT/usr/lib/${PKG}/stuffed-beaver"
 
+# shared objects only need read/execute, and stripping shrinks the package
+find "$PYI_ROOT/usr/lib/${PKG}/_internal" -name '*.so' \
+    -exec chmod 644 {} + -exec strip --strip-unneeded {} + 2>/dev/null || true
+
 cat > "$PYI_ROOT/usr/bin/stuffed-beaver" <<EOF
 #!/bin/sh
 export PATH="/usr/lib/${PKG}/bin:\$PATH"
@@ -155,6 +178,11 @@ exec /usr/lib/${PKG}/stuffed-beaver "\$@"
 EOF
 chmod 755 "$PYI_ROOT/usr/bin/stuffed-beaver"
 make_doc_dir "$PYI_ROOT"
+
+# Document the bundled-libraries exception so lintian reports stay meaningful.
+mkdir -p "$PYI_ROOT/usr/share/lintian/overrides"
+cp packaging/lintian-overrides "$PYI_ROOT/usr/share/lintian/overrides/stuffedbeaver"
+normalize_perms "$PYI_ROOT"
 
 INSTALLED_SIZE="$(du -sk "$PYI_ROOT" | cut -f1)"
 sed -i "s/^Installed-Size:.*/Installed-Size: ${INSTALLED_SIZE}/" "$PYI_ROOT/DEBIAN/control"

@@ -1,0 +1,9 @@
+stuffedbeaver (4.5) stable; urgency=medium
+
+  * Initial packaging release.
+  * Version 4.5 "Cobra Chicken".
+  * Ships both a classic Python package and a PyInstaller compiled binary.
+  * Two-stage cancel (normal then Force Stop) wired across all operations.
+  * About dialog gained a scrollable Credits section.
+
+ -- Hakim Industries <hakim@hakimindustries.com>  Tue, 11 Aug 2026 18:00:00 +0000

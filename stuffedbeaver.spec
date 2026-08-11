@@ -61,6 +61,48 @@ a = Analysis(
     noarchive=False,
 )
 
+# ---------------------------------------------------------------------------
+# The app only uses Gtk/Gdk/Pango/GLib/GObject from gi, but the generic gi
+# hooks pull in the entire GStreamer stack (plugins, codecs, audio backends)
+# and the full system icon/theme sets. None of that is used at runtime, so we
+# prune it here to keep the bundle lean. GTK falls back to the system Adwaita
+# theme, hicolor icon theme and gdk-pixbuf loaders (/usr/share/themes,
+# /usr/share/icons), which are guaranteed by libgtk-3-0 on Debian.
+# ---------------------------------------------------------------------------
+
+_GST_LIB_PREFIXES = (
+    'liba52', 'libaa', 'libaom', 'libasound', 'libass', 'libasyncns',
+    'libavc1394', 'libavcodec', 'libavfilter', 'libavformat', 'libavutil',
+    'libblas', 'libbluray', 'libbs2b', 'libcaca', 'libcdda_interface',
+    'libcdda_paranoia', 'libcdio', 'libchromaprint', 'libclutter-gst',
+    'libcodec2', 'libdav1d', 'libdv', 'libdvdread', 'libflac', 'libflite',
+    'libgfortran', 'libgme', 'libgsm', 'libgst', 'libgstreamer',
+    'libiec61883', 'libjack', 'liblapack', 'liblilv', 'libmfx', 'libmp3lame',
+    'libmpeg2', 'libmpg123', 'libmysofa', 'libnorm', 'libopencl',
+    'libopencore', 'libopenjp2', 'libopenmpt', 'libpgm', 'libpocketsphinx',
+    'libpostproc', 'libpulse', 'libquadmath', 'librabbitmq', 'libraw1394',
+    'librom1394', 'librubberband', 'libsamplerate', 'libserd', 'libshine',
+    'libshout', 'libsidplay', 'libslang', 'libsord', 'libsoxr', 'libspeex',
+    'libsphinxbase', 'libsratom', 'libsrt-gnutls', 'libssh-gcrypt',
+    'libswresample', 'libswscale', 'libtag', 'libtheora', 'libtwolame',
+    'libudfread', 'libva', 'libvdpau', 'libvidstab', 'libvisual', 'libv4l2',
+    'libv4lconvert', 'libvpx', 'libwavpack', 'libx264', 'libx265',
+    'libxvidcore', 'libzimg', 'libzmq', 'libzvbi',
+)
+
+
+def _is_bundle_bloat(dest):
+    d = dest.replace('\\', '/').lower()
+    if d.startswith(('gst_plugins/', 'share/icons/', 'share/themes/',
+                     'share/gstreamer-1.0/')):
+        return True
+    base = d.rsplit('/', 1)[-1]
+    return base.startswith(_GST_LIB_PREFIXES)
+
+
+a.datas = [x for x in a.datas if not _is_bundle_bloat(x[0])]
+a.binaries = [x for x in a.binaries if not _is_bundle_bloat(x[0])]
+
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 exe = EXE(

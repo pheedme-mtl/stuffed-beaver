@@ -1,0 +1,26 @@
+# Lintian overrides for the PyInstaller (compiled) stuffedbeaver package.
+#
+# This package intentionally bundles the CPython interpreter and all the
+# shared libraries the GTK3 stack needs into /usr/lib/stuffedbeaver/_internal
+# so the app runs self-contained on any amd64 Debian system. PyInstaller
+# copies libraries out of the system paths, which by definition triggers
+# these tags; they are expected and not fixable while remaining self-contained.
+#
+# embedded-library / library-not-linked-against-libc / custom-library-search-path:
+#   bundled .so files (glib, gtk, cairo, pango, freetype, icu, zlib, gdk-pixbuf
+#   loaders, Crypto C extensions) are shipped in _internal by design.
+#
+# shared-library-lacks-prerequisites:
+#   a few gdk-pixbuf/glib modules reference sibling modules or are dlopen'd
+#   by name at runtime; harmless within the bundled tree.
+embedded-library
+library-not-linked-against-libc
+custom-library-search-path
+shared-library-lacks-prerequisites
+
+# hardening-no-pie:
+#   the PyInstaller bootloader (stuffed-beaver) and the bundled RARLAB
+#   rar/unrar builds are precompiled third-party binaries shipped as-is;
+#   they cannot be rebuilt with PIE and are not part of our source.
+hardening-no-pie
+

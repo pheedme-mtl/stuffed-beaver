@@ -1,0 +1,54 @@
+.TH STUFFED-BEAVER 1 "August 2026" "Stuffed Beaver 4.5" "User Commands"
+.SH NAME
+stuffed-beaver \- GTK3 Linux archive manager
+.SH SYNOPSIS
+.B stuffed-beaver
+.RI [ file ... ]
+.SH DESCRIPTION
+.B Stuffed Beaver
+is a GTK3 graphical archive manager for Linux that supports 37+ archive
+formats, including ZIP, 7Z, RAR, TAR, CPIO, ARJ, ZOO, LZIP, Zstandard,
+GZIP, BZIP2, XZ, LZMA, Compress, ISO, SquashFS, WIM, DMS, DEB and RPM.
+.PP
+Features include a commit-based add/delete workflow, parallel multi-core
+processing (DAMM), FUSE archive mounting, in-archive full-text search,
+batch format conversion, per-file progress with ETA and a detachable
+progress window.
+.PP
+If one or more archive files are given on the command line, they are
+opened in the main window at startup.
+.PP
+Missing archive tools are installed automatically on first use.
+.SH OPTIONS
+.TP
+.B \fIfile\fR ...
+One or more archive paths to open on startup.
+.SH ENVIRONMENT
+.TP
+.B DISPLAY
+The X11 display to connect to. Stuffed Beaver exits with an error if no
+display server is available.
+.SH FILES
+.TP
+.I /usr/lib/stuffedbeaver
+Runtime directory containing the application modules and, in the binary
+package, the bundled Python interpreter and libraries.
+.SH EXIT STATUS
+.TP
+.B 0
+The program was closed normally.
+.TP
+.B 1
+Startup failed, for example because no display server is available.
+.SH SEE ALSO
+.BR unzip (1),
+.BR zip (1),
+.BR 7z (1),
+.BR tar (1),
+.BR unrar (1),
+.BR zoo (1)
+.SH AUTHOR
+Hakim Industries <hakim@hakimindustries.com>
+.br
+Stuffed Beaver is licensed under the GNU General Public License, version 3
+or later. See /usr/share/common-licenses/GPL-3.
