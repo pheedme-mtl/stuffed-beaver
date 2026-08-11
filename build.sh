@@ -142,8 +142,9 @@ install_common "$PYI_ROOT"
 install_control "$PYI_ROOT" "packaging/pyinstaller/DEBIAN"
 install_cli_tools "$PYI_ROOT"
 
-# compiled binary lands in /usr/lib/stuffedbeaver/, wrapper in /usr/bin
-cp -r "dist/stuffed-beaver/stuffed-beaver" "$PYI_ROOT/usr/lib/${PKG}/stuffed-beaver"
+# compiled binary + its _internal runtime land in /usr/lib/stuffedbeaver/,
+# wrapper in /usr/bin
+cp -r "dist/stuffed-beaver/." "$PYI_ROOT/usr/lib/${PKG}/"
 chmod 755 "$PYI_ROOT/usr/lib/${PKG}/stuffed-beaver"
 
 cat > "$PYI_ROOT/usr/bin/stuffed-beaver" <<EOF
