@@ -1727,15 +1727,84 @@ class TarZstArchive(ArchiveBase):
             progress_cb(1, 1, "Compressed")
 
 
+def _parse_ar_members(data):
+    """Parse a Unix ar (common) archive into {name: bytes} using pure Python.
+
+    Used on platforms where the GNU `ar` binary is not available (e.g. Windows),
+    so .deb archives can still be read. Handles plain member names, the GNU
+    string table ('//' / '/<index>') and BSD '#1/<len>' style names.
+    """
+    members = {}
+    if data[:8] != b'!<arch>\n':
+        raise ValueError("Not a valid ar archive")
+    pos = 8
+    string_table = b''
+    while pos + 60 <= len(data):
+        header = data[pos:pos + 60]
+        pos += 60
+        if header[58:60] != b'`\n':
+            break
+        name_field = header[0:16].decode('ascii', errors='replace').rstrip()
+        try:
+            size = int(header[48:58].decode('ascii', errors='replace').strip())
+        except ValueError:
+            break
+        if pos + size > len(data):
+            break
+        body = data[pos:pos + size]
+        pos += size + (size % 2)
+        if name_field in ('/', '//'):
+            if name_field == '//':
+                string_table = body
+            continue
+        name = name_field
+        if name.startswith('//'):
+            try:
+                idx = int(name[2:])
+            except ValueError:
+                continue
+            end_nl = string_table.find(b'\n', idx)
+            if end_nl == -1:
+                end_nl = len(string_table)
+            name = string_table[idx:end_nl].decode('utf-8', errors='replace')
+        elif name.startswith('#1/'):
+            try:
+                name_len = int(name[3:])
+            except ValueError:
+                continue
+            name = body[:name_len].decode('utf-8', errors='replace')
+            body = body[name_len:]
+        members[name.rstrip('/')] = body
+    return members
+
+
 class DebArchive(ArchiveBase):
     def open(self):
         pass
 
     def _get_member_names(self):
-        result = subprocess.run(['ar', 't', self.path], capture_output=True, text=True, timeout=15)
-        if result.returncode != 0:
-            raise RuntimeError(f"Failed to list .deb members: {result.stderr.strip()}")
-        return result.stdout.split()
+        if shutil.which('ar'):
+            result = subprocess.run(['ar', 't', self.path], capture_output=True, text=True, timeout=15)
+            if result.returncode != 0:
+                raise RuntimeError(f"Failed to list .deb members: {result.stderr.strip()}")
+            return result.stdout.split()
+        with open(self.path, 'rb') as f:
+            return list(_parse_ar_members(f.read()).keys())
+
+    def _extract_member_data(self, member_name):
+        if shutil.which('ar'):
+            result = subprocess.run(
+                ['ar', 'p', self.path, member_name],
+                capture_output=True, timeout=30,
+            )
+            if result.returncode != 0:
+                raise RuntimeError(f"Failed to extract {member_name} from .deb")
+            return result.stdout
+        with open(self.path, 'rb') as f:
+            members = _parse_ar_members(f.read())
+        if member_name not in members:
+            raise RuntimeError(f"Member {member_name} not found in .deb")
+        return members[member_name]
 
     def _get_data_member(self):
         for name in self._get_member_names():
@@ -1765,13 +1834,8 @@ class DebArchive(ArchiveBase):
         raise tarfile.ReadError("Cannot open tar data (tried native and zstd)")
 
     def _extract_member_tar(self, member_name, dest):
-        result = subprocess.run(
-            ['ar', 'p', self.path, member_name],
-            capture_output=True, timeout=30,
-        )
-        if result.returncode != 0:
-            raise RuntimeError(f"Failed to extract {member_name} from .deb")
-        with self._open_tar_data(result.stdout) as tf:
+        data = self._extract_member_data(member_name)
+        with self._open_tar_data(data) as tf:
             tf.extractall(path=dest)
 
     def _list_via_dpkg(self):
@@ -1833,15 +1897,13 @@ class DebArchive(ArchiveBase):
         ctrl_member = self._get_control_member()
         if not ctrl_member:
             return []
-        result = subprocess.run(
-            ['ar', 'p', self.path, ctrl_member],
-            capture_output=True, timeout=30,
-        )
-        if result.returncode != 0:
+        try:
+            data = self._extract_member_data(ctrl_member)
+        except RuntimeError:
             return []
         try:
             entries = []
-            with self._open_tar_data(result.stdout) as tf:
+            with self._open_tar_data(data) as tf:
                 for info in tf.getmembers():
                     clean = info.name.lstrip('./')
                     if not clean:
@@ -1880,13 +1942,8 @@ class DebArchive(ArchiveBase):
         if not ctrl_member:
             raise RuntimeError("No control member found in .deb")
         rel_name = entry_name[len('DEBIAN/'):]
-        result = subprocess.run(
-            ['ar', 'p', self.path, ctrl_member],
-            capture_output=True, timeout=30,
-        )
-        if result.returncode != 0:
-            raise RuntimeError(f"Failed to extract control member from .deb")
-        with self._open_tar_data(result.stdout) as tf:
+        data = self._extract_member_data(ctrl_member)
+        with self._open_tar_data(data) as tf:
             candidates = [rel_name, './' + rel_name, 'DEBIAN/' + rel_name]
             member = None
             for c in candidates:
@@ -2059,11 +2116,11 @@ class DebArchive(ArchiveBase):
             )
             ok = result.returncode == 0
         else:
-            result = subprocess.run(
-                ['ar', 't', self.path],
-                capture_output=True, text=True, timeout=15,
-            )
-            ok = result.returncode == 0 and 'debian-binary' in result.stdout
+            try:
+                names = self._get_member_names()
+                ok = 'debian-binary' in names
+            except (RuntimeError, OSError):
+                ok = False
         if progress_cb:
             progress_cb(1, 1, "Test OK" if ok else "Test FAILED")
         return ok

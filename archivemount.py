@@ -12,14 +12,17 @@ HAS_FUSE = False
 _FUSE = None
 _Operations = object
 _FUSE_ERROR = Exception
-try:
-    import fuse as _fuse_mod
-    _FUSE = _fuse_mod.FUSE
-    _Operations = _fuse_mod.Operations
-    _FUSE_ERROR = _fuse_mod.FuseOSError
-    HAS_FUSE = True
-except ImportError:
-    pass
+if sys.platform == 'win32':
+    logger.info("Archive mounting (FUSE) is not supported on Windows")
+else:
+    try:
+        import fuse as _fuse_mod
+        _FUSE = _fuse_mod.FUSE
+        _Operations = _fuse_mod.Operations
+        _FUSE_ERROR = _fuse_mod.FuseOSError
+        HAS_FUSE = True
+    except ImportError:
+        pass
 
 _MOUNT_CACHE_SIZE = 50 * 1024 * 1024
 _mounts = {}
@@ -186,6 +189,11 @@ class ArchiveFS(_Operations):
 
 
 def mount_archive(archive_path, mount_point, password=None):
+    if sys.platform == 'win32':
+        raise RuntimeError(
+            "Archive mounting is not available on Windows.\n"
+            "Extract the archive to browse its contents instead."
+        )
     if not HAS_FUSE:
         raise RuntimeError(
             "fusepy is required for archive mount.\n"
@@ -237,6 +245,11 @@ def unmount_archive(mount_point):
 
 
 def install_fusepy(progress_cb=None):
+    if sys.platform == 'win32':
+        raise RuntimeError(
+            "Archive mounting is not available on Windows.\n"
+            "Extract the archive to browse its contents instead."
+        )
     if progress_cb:
         progress_cb("Installing fusepy...")
     from deps import ensure_tool

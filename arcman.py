@@ -39,6 +39,8 @@ from archivesearch import SearchDialog
 
 ZIP_METHOD_NAMES = {0: "Stored", 8: "Deflated", 12: "BZip2", 14: "LZMA"}
 
+IS_WINDOWS = (sys.platform == 'win32')
+
 
 class ProgressMonitor:
     def __init__(self, progress_group, num_tasks=1):
@@ -248,6 +250,8 @@ class ArchiveManager(Gtk.Window):
             if label is None:
                 op_menu.append(Gtk.SeparatorMenuItem())
                 continue
+            if IS_WINDOWS and label in ("Mount Archive", "Unmount Archive", "Install DEB Package"):
+                continue
             item = Gtk.MenuItem.new_with_mnemonic(label)
             if cb:
                 item.connect("activate", cb)
@@ -336,11 +340,16 @@ class ArchiveManager(Gtk.Window):
         self.btn_mount = add_toolbtn("drive-harddisk", "Mount", "Mount archive as virtual folder", self.on_mount_archive)
         self.btn_unmount = add_toolbtn("drive-harddisk", "Unmount", "Unmount archive", self.on_unmount_archive)
         self.btn_unmount.set_sensitive(False)
+        if IS_WINDOWS:
+            self.btn_mount.set_no_show_all(True)
+            self.btn_unmount.set_no_show_all(True)
         self.btn_convert = add_toolbtn("document-save-as", "Convert", "Convert current archive to another format", self.on_convert_this_archive)
         self.btn_batch_convert = add_toolbtn("document-save-as", "Batch Convert", "Batch format conversion (multiple archives)", self.on_batch_convert)
 
         self.btn_install_deb = add_toolbtn("system-run", "Install DEB", "Install .deb package on this system", self.on_install_deb)
         self.btn_install_deb.set_sensitive(False)
+        if IS_WINDOWS:
+            self.btn_install_deb.set_no_show_all(True)
 
         toolbar.insert(Gtk.SeparatorToolItem(), -1)
 
@@ -2299,6 +2308,11 @@ class ArchiveManager(Gtk.Window):
                 self._show_error("Extraction failed", result)
 
     def on_install_deb(self, widget=None):
+        if IS_WINDOWS:
+            self._show_info("Not available",
+                "Installing .deb packages is a Linux feature.\n"
+                "On Windows, extract the .deb and run its contents manually.")
+            return
         if not self.archive_path or not self.archive_path.lower().endswith('.deb'):
             return
         if not self._show_question("Install Package",
@@ -3159,6 +3173,11 @@ class ArchiveManager(Gtk.Window):
         dialog.destroy()
 
     def on_mount_archive(self, widget=None):
+        if IS_WINDOWS:
+            self._show_info("Not available",
+                "Archive mounting (FUSE) is not available on Windows.\n"
+                "Extract the archive to browse its contents instead.")
+            return
         if not self.archive_path:
             self._show_error("No archive", "Open an archive first")
             return
@@ -3988,7 +4007,7 @@ def main():
     args = parser.parse_args()
     setup_logging(debug=args.debug, log_file=args.log_file)
 
-    if not os.environ.get('DISPLAY') and not os.environ.get('WAYLAND_DISPLAY'):
+    if not IS_WINDOWS and not os.environ.get('DISPLAY') and not os.environ.get('WAYLAND_DISPLAY'):
         logger.error("No display server found")
         print("No display server found. Stuffed Beaver requires a graphical environment.")
         print("Run with: python3 arcman.py")

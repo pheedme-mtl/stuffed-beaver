@@ -61,6 +61,42 @@ This produces both `.deb` files in `dist/`:
 - `stuffedbeaver_4.5_all.deb` — classic Python package
 - `stuffedbeaver_4.5_amd64.deb` — PyInstaller compiled binary
 
+## Windows
+
+Stuffed Beaver also runs on Windows (x86-64) as a self-contained GTK3
+application. The Windows build is created with PyInstaller on **MSYS2
+MINGW64**, which provides the GTK3 runtime, and ships **7-Zip** (for
+7z/WIM/ISO/DMG/RAR fallback) plus a Python stdlib backend, so the most
+common formats work out of the box.
+
+### Building the Windows bundle
+
+1. Install [MSYS2](https://www.msys2.org/) (64-bit).
+2. Double-click `build_windows.bat` from the project folder (or open the
+   **MINGW64** shell and run `bash build_windows.sh`).
+
+The script installs the MSYS2 packages (`gtk3`, `python`,
+`python-gobject`, `p7zip`, `nsis`, …), runs PyInstaller with
+`stuffedbeaver-win.spec`, and produces in `dist/`:
+
+- `StuffedBeaver-win64.zip` — portable folder (extract and run
+  `StuffedBeaver.exe`)
+- `StuffedBeaver-Setup.exe` — NSIS installer (Start Menu shortcut,
+  uninstaller)
+
+### Windows format support
+
+| Support                              | Formats |
+| ------------------------------------ | ------- |
+| Native (Python stdlib)               | ZIP, TAR/GZ/BZ2/XZ, GZIP, BZIP2, XZ/LZMA, DEB |
+| Bundled 7-Zip                        | 7Z, CAB, WIM, ISO (read), DMG, MSI, VHD/VHDX, VDI, VMDK, QCOW2, XAR, NTFS, EXT, FAT, UDF, HFS, SWF, RAR (read) |
+| Best effort (needs tool on PATH)     | ARJ, ZOO, CPIO, RPM, LZIP, Compress, SquashFS, DMS, ISO (create) |
+| Unavailable on Windows               | FUSE archive mounting, DEB package installation |
+
+ISO creation falls back to the pure-Python `pycdlib` module when no ISO
+tool is installed. RAR creation needs a Windows `rar`/`unrar` build on
+PATH.
+
 ## Credits
 
 The interface is by **Hakim Industries**. The archive backends, tools,

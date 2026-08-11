@@ -6,6 +6,7 @@ import subprocess
 
 logger = logging.getLogger(__name__)
 
+IS_WINDOWS = (sys.platform == 'win32')
 
 DISTRO_FAMILY = None
 PKG_MANAGER = None
@@ -14,6 +15,10 @@ PRIVILEGE_ELEVATOR = None
 
 def _detect_distro():
     global DISTRO_FAMILY
+    if IS_WINDOWS:
+        DISTRO_FAMILY = 'win'
+        logger.info("Windows detected; no system package manager available")
+        return
     try:
         info = {}
         for p in ['/etc/os-release', '/usr/lib/os-release']:
@@ -52,6 +57,11 @@ def _detect_distro():
 
 def _detect_pkg_manager():
     global PKG_MANAGER, PKG_INSTALL_CMD
+    if IS_WINDOWS:
+        PKG_MANAGER = None
+        PKG_INSTALL_CMD = None
+        logger.info("No package manager on Windows (use bundled or manual tools)")
+        return
     mgrs = {
         'deb':   ('apt-get', ['apt-get', 'install', '-y']),
         'rpm':   ('dnf',     ['dnf', 'install', '-y']),
@@ -91,6 +101,9 @@ def _test_elevator(cmd, timeout=5):
 
 def _detect_privilege_elevator():
     global PRIVILEGE_ELEVATOR
+    if IS_WINDOWS:
+        PRIVILEGE_ELEVATOR = None
+        return
     if PRIVILEGE_ELEVATOR is not None:
         return
     candidates = ['pkexec', 'sudo', 'doas']
@@ -257,6 +270,9 @@ def _check_package_installed(pkg):
 
 
 def install_system_packages(packages):
+    if IS_WINDOWS:
+        logger.info("System package install is not supported on Windows")
+        return False
     if not packages or not PKG_INSTALL_CMD:
         if not packages:
             return True
