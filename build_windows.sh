@@ -20,7 +20,7 @@ PKGS=(
     mingw-w64-x86_64-python-gobject
     mingw-w64-x86_64-python-cairo
     mingw-w64-x86_64-python-pycryptodome
-    mingw-w64-x86_64-p7zip
+    mingw-w64-x86_64-7zip
     mingw-w64-x86_64-nsis
 )
 if ! command -v pyinstaller >/dev/null 2>&1; then
