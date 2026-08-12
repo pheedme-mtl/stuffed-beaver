@@ -13,6 +13,7 @@ no system GTK, so the whole runtime must travel with the app.
 import glob
 import os
 
+from PyInstaller.building.datastruct import Tree
 from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
 
 block_cipher = None
@@ -31,6 +32,11 @@ if not mingw:
 mingw_bin = os.path.join(mingw, 'bin')
 mingw_lib = os.path.join(mingw, 'lib')
 mingw_share = os.path.join(mingw, 'share')
+
+
+def _tree_datas(src, prefix):
+    """Tree() yields (dest, src, typecode); Analysis expects (src, target_dir)."""
+    return [(path, os.path.dirname(dest)) for dest, path, _kind in Tree(src, prefix=prefix)]
 
 # ---------------------------------------------------------------------------
 # GTK3 runtime DLLs from the MSYS2 MINGW64 tree.
@@ -64,11 +70,11 @@ for schema in glob.glob(os.path.join(mingw_share, 'glib-2.0', 'schemas', '*.comp
 for theme in ('Adwaita', 'hicolor'):
     src = os.path.join(mingw_share, 'icons', theme)
     if os.path.isdir(src):
-        datas += Tree(src, prefix=os.path.join('share', 'icons', theme))
+        datas += _tree_datas(src, prefix=os.path.join('share', 'icons', theme))
 
 themes_src = os.path.join(mingw_share, 'themes')
 if os.path.isdir(themes_src):
-    datas += Tree(themes_src, prefix='share/themes')
+    datas += _tree_datas(themes_src, prefix='share/themes')
 
 # ---------------------------------------------------------------------------
 # Python bindings (gi/PyGObject + optional third-party modules).
