@@ -125,6 +125,69 @@ _detect_distro()
 _detect_pkg_manager()
 
 
+def _build_zoo():
+    """Build the ZOO archiver from source (no distro package exists)."""
+    install_dir = '/usr/lib/stuffedbeaver/bin'
+    if not os.access(os.path.dirname(install_dir), os.W_OK):
+        install_dir = os.path.expanduser('~/.local/share/stuffedbeaver/bin')
+    os.makedirs(install_dir, exist_ok=True)
+    if shutil.which('zoo', path=install_dir):
+        os.environ['PATH'] = install_dir + os.pathsep + os.environ.get('PATH', '')
+        return True
+    if not shutil.which('gcc') or not shutil.which('make'):
+        logger.error("Cannot build zoo: gcc/make not available")
+        return False
+    url = 'https://github.com/troglobit/zoo/releases/download/v2.10/zoo210.tar.gz'
+    import tempfile
+    tmp = tempfile.mkdtemp()
+    tarpath = os.path.join(tmp, 'zoo210.tar.gz')
+    try:
+        if shutil.which('wget'):
+            subprocess.run(['wget', '-q', url, '-O', tarpath],
+                           capture_output=True, timeout=120)
+        elif shutil.which('curl'):
+            subprocess.run(['curl', '-sL', url, '-o', tarpath],
+                           capture_output=True, timeout=120)
+        else:
+            logger.error("Cannot download zoo: no wget/curl")
+            return False
+        if not os.path.exists(tarpath) or os.path.getsize(tarpath) == 0:
+            logger.error("zoo download failed")
+            return False
+        src = os.path.join(tmp, 'zoo-src')
+        os.makedirs(src, exist_ok=True)
+        subprocess.run(['tar', '-xzf', tarpath, '-C', src],
+                       capture_output=True, timeout=60)
+        makefile = os.path.join(src, 'makefile')
+        if not os.path.exists(makefile):
+            logger.error("zoo source makefile missing")
+            return False
+        cflags = "-c -O2 -DGENERIC -DANSI_HDRS -DNO_STDIO_FN -DSTDARG -DANSI_PROTO"
+        subprocess.run(['sed', '-i', r'/^[a-z]*\.o: \/usr\/include\//d', makefile],
+                       check=False)
+        br = subprocess.run(
+            ['make', '-f', makefile, 'CFLAGS=' + cflags,
+             'EXTRA=-DBIG_MEM -DNDEBUG', 'zoo', 'fiz'],
+            cwd=src, capture_output=True, text=True, timeout=300,
+        )
+        if br.returncode != 0:
+            logger.error("zoo build failed")
+            return False
+        for b in ('zoo', 'fiz'):
+            srcbin = os.path.join(src, b)
+            if os.path.exists(srcbin):
+                shutil.copy(srcbin, os.path.join(install_dir, b))
+                os.chmod(os.path.join(install_dir, b), 0o755)
+        os.environ['PATH'] = install_dir + os.pathsep + os.environ.get('PATH', '')
+        logger.info(f"zoo built and installed to {install_dir}")
+        return os.path.exists(os.path.join(install_dir, 'zoo'))
+    except Exception as e:
+        logger.error(f"zoo build error: {e}")
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 TOOL_MAP = {
     '7z': {
         'packages': {'deb': ['p7zip-full'], 'rpm': ['p7zip', 'p7zip-plugins'],
@@ -201,7 +264,8 @@ TOOL_MAP = {
     'zoo': {
         'packages': {},
         'pip': [],
-        'desc': 'ZOO archiver (build from source via setup.sh)',
+        'build': _build_zoo,
+        'desc': 'ZOO archiver (built from source)',
     },
     'rarfile': {
         'packages': {},
@@ -388,6 +452,18 @@ def ensure_tool(tool_name, force=False):
         _INSTALL_CACHE.add(tool_name)
         logger.info(f"Tool '{tool_name}' installed successfully")
         return True
+
+    build_fn = info.get('build')
+    if callable(build_fn):
+        logger.info(f"Attempting source build for tool '{tool_name}'")
+        try:
+            build_fn()
+        except Exception as e:
+            logger.error(f"build for {tool_name} failed: {e}")
+        if check_tool(tool_name) or _try_import(tool_name):
+            _INSTALL_CACHE.add(tool_name)
+            logger.info(f"Tool '{tool_name}' built successfully")
+            return True
 
     if info.get('pip'):
         if _try_import(tool_name):

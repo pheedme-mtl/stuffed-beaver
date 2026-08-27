@@ -3,6 +3,12 @@ import os
 import sys
 
 APP_DIR = "/usr/lib/stuffedbeaver"
+BIN_DIR = os.path.join(APP_DIR, "bin")
+if os.path.isdir(BIN_DIR):
+    _path = os.environ.get("PATH", "")
+    if BIN_DIR not in _path.split(os.pathsep):
+        os.environ["PATH"] = BIN_DIR + os.pathsep + _path
+
 if os.path.isdir(APP_DIR) and APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 

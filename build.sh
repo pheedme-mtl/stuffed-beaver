@@ -119,6 +119,7 @@ mkdir -p "$CLASSIC_ROOT/usr/bin" "$CLASSIC_ROOT/usr/lib/${PKG}"
 
 install_common "$CLASSIC_ROOT"
 install_control "$CLASSIC_ROOT" "packaging/classic/DEBIAN"
+install_cli_tools "$CLASSIC_ROOT"
 
 for m in $APP_MODULES; do
     [ -f "$m" ] && cp "$m" "$CLASSIC_ROOT/usr/lib/${PKG}/"

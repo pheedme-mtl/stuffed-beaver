@@ -911,7 +911,13 @@ class SevenZipArchive(ArchiveBase):
 class ZooArchive(ArchiveBase):
     def open(self):
         if not shutil.which('zoo'):
-            ensure_tool('zoo')
+            if not ensure_tool('zoo'):
+                raise RuntimeError(
+                    "The 'zoo' archiver is required for ZOO (.zoo) archives but "
+                    "could not be installed automatically. Build it from source "
+                    "(github.com/troglobit/zoo) or use the PyInstaller build of "
+                    "Stuffed Beaver, which bundles it."
+                )
 
     def list_contents(self):
         import datetime
@@ -968,14 +974,14 @@ class ZooArchive(ArchiveBase):
             total = len(members)
             for i, m in enumerate(members):
                 result = subprocess.run(
-                    ['zoo', 'x', self.path, m, '-o'], capture_output=True, text=True,
+                    ['zoo', 'xO', self.path, m], capture_output=True, text=True,
                     cwd=dest, timeout=60,
                 )
                 if progress_cb:
                     progress_cb(i + 1, total, f"Extracting: {m}")
         else:
             subprocess.run(
-                ['zoo', 'x', self.path, '-o'], capture_output=True, cwd=dest, timeout=120,
+                ['zoo', 'xO', self.path], capture_output=True, cwd=dest, timeout=120,
             )
             if progress_cb:
                 progress_cb(1, 1, "Extraction complete")
