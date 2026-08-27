@@ -25,6 +25,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+APP_VERSION="$(python3 -c 'import version; print(version.VERSION)')"
+
 export WINEPREFIX="${WINEPREFIX:-$HOME/.wine-sb}"
 export WINEDEBUG="${WINEDEBUG:--all}"
 export DISPLAY="${DISPLAY:-:10.0}"
@@ -97,7 +99,7 @@ echo "==> Creating the zip bundle"
 
 # 7) NSIS installer (host makensis).
 echo "==> Creating the NSIS installer"
-makensis -DAPP_VERSION=4.5 packaging/windows/installer.nsi
+makensis -DAPP_VERSION="$APP_VERSION" packaging/windows/installer.nsi
 
 echo
 echo "==> Done"

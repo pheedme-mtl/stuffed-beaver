@@ -8,6 +8,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+APP_VERSION="$(python3 -c 'import version; print(version.VERSION)')"
+
 if [ -z "${MINGW_PREFIX:-}" ]; then
     echo "ERROR: MINGW_PREFIX is not set. This script must run inside an MSYS2 MINGW64 shell." >&2
     exit 1
@@ -54,7 +56,7 @@ echo "==> Creating the zip bundle"
 
 echo "==> Creating the NSIS installer"
 if command -v makensis >/dev/null 2>&1; then
-    makensis -DAPP_VERSION=4.5 packaging/windows/installer.nsi
+    makensis -DAPP_VERSION="$APP_VERSION" packaging/windows/installer.nsi
 else
     echo "WARN: makensis not found; skipping the NSIS installer."
 fi
