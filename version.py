@@ -1,9 +1,9 @@
 APP_ID = "org.hakimindustries.stuffedbeaver"
 APP_NAME = "Stuffed Beaver"
 APP_NAME_LOWER = "stuffedbeaver"
-VERSION = "4.5"
+VERSION = "4.5.1"
 VERSION_NAME = "Cobra Chicken"
-VERSION_FULL = '4.5 "Cobra Chicken"'
+VERSION_FULL = '4.5.1 "Cobra Chicken"'
 COPYRIGHT = "2026 Hakim Industries"
 MAINTAINER = "Hakim Industries"
 MAINTAINER_EMAIL = "hakim@hakimindustries.com"

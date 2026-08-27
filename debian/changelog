@@ -1,3 +1,14 @@
+stuffedbeaver (4.5.1) noble; urgency=medium
+
+  * Fix ZOO (.zoo) support: bundle the 'zoo' archiver in the classic .deb and
+    add its directory to PATH via the launcher; add a build-from-source
+    fallback for source/venv installs.
+  * Fix ZOO extraction: use the correct 'zoo xO' invocation (the previous
+    '-o' flag was parsed as a filename pattern and extracted nothing).
+  * ZooArchive.open now raises a clear error when 'zoo' cannot be obtained.
+
+ -- Hakim Industries <hakim@hakimindustries.com>  Wed, 26 Aug 2026 23:30:00 +0000
+
 stuffedbeaver (4.5) noble; urgency=medium
 
   * Initial packaging release.

@@ -2,6 +2,17 @@
 
 All notable changes to Stuffed Beaver are documented here.
 
+## 4.5.1 "Cobra Chicken" - 2026-08-26
+
+### Fixed
+- ZOO (.zoo) archives now work in the classic `.deb`: the `zoo` archiver is
+  bundled and placed on `PATH` by the launcher, with a build-from-source
+  fallback for source/venv installs.
+- ZOO extraction actually extracts files (was a no-op due to a bad `zoo -o`
+  flag; now uses the correct `zoo xO` invocation).
+- `ZooArchive.open` surfaces a clear error instead of silently failing when
+  the `zoo` tool is unavailable.
+
 ## 4.5 "Cobra Chicken" - 2026-08-11
 
 ### Added
