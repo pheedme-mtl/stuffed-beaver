@@ -1,0 +1,25 @@
+# Exclude build output / vendored binaries / test fixtures from the
+# source tarball. dpkg-source does not read .gitignore, so these must be
+# listed explicitly. (Format 3.0 native => single tarball of the tree.)
+-I*.deb
+-I*.changes
+-I*.buildinfo
+-I*.adf
+-Idist
+-Ibuild
+-Iout
+-Iwork
+-Ivenv
+-I__pycache__
+-I*.pyc
+-I*.pyo
+-IARK_formatstest
+-I*.spec.bak
+-I*.egg-info
+-I*.egg
+-Idebian/stuffedbeaver
+-Idebian/.debhelper
+-Idebian/tmp
+-I*.substvars
+-Idebhelper-build-stamp
+-Idebian/files
