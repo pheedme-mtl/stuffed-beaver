@@ -8,7 +8,7 @@ Recommends: p7zip-full, lzip, cabextract, zstd, xz-utils, bzip2, lzop, rar, unra
 Suggests: python3-fuse
 Installed-Size: 64000
 Maintainer: Hakim Industries <hakim@hakimindustries.com>
-Homepage: https://hakimindustries.com/stuffedbeaver
+Homepage: https://github.com/pheedme-mtl/stuffed-beaver
 Description: Stuffed Beaver - Linux Archive Manager
  Stuffed to the rim and dripping: a GTK3 Linux archive manager
  supporting 37+ archive formats (ZIP, 7Z, RAR, TAR, CPIO, ARJ, ZOO,

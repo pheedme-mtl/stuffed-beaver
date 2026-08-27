@@ -1,0 +1,37 @@
+Source: stuffedbeaver
+Section: utils
+Priority: optional
+Maintainer: Hakim Industries <hakim@hakimindustries.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/pheedme-mtl/stuffed-beaver
+Vcs-Git: https://github.com/pheedme-mtl/stuffed-beaver.git
+Vcs-Browser: https://github.com/pheedme-mtl/stuffed-beaver
+
+Package: stuffedbeaver
+Architecture: all
+Depends: ${misc:Depends},
+         python3 (>= 3.8),
+         python3-gi,
+         gir1.2-gtk-3.0
+Recommends: p7zip-full, lzip, cabextract, zstd, xz-utils, bzip2, lzop,
+            python3-rarfile, python3-patool
+Suggests: rar, unrar, arj, lha, lcab, nomarch, arc, python3-fuse
+Description: Stuffed Beaver - Linux Archive Manager
+ Stuffed to the rim and dripping: a GTK3 Linux archive manager supporting
+ 37+ archive formats (ZIP, 7Z, RAR, TAR, CPIO, ARJ, ZOO, LZIP, Zstandard,
+ GZIP, BZIP2, XZ, LZMA, Compress, ISO, SquashFS, WIM, DMS, DEB, RPM and
+ more).
+ .
+ Features include a commit-based add/delete workflow, parallel multi-core
+ processing (DAMM), FUSE archive mounting, in-archive full-text search,
+ batch format conversion, per-file progress with ETA and a detachable
+ progress window.
+ .
+ Missing archive tools are auto-installed on first use.
+ .
+ NOTE: ZOO (.zoo) archives require the 'zoo' CLI, which is not packaged in
+ Debian/Ubuntu and is not bundled in this build; it is detected and offered
+ for build-from-source on first use. RAR creation requires a user-provided
+ 'rar' binary.

@@ -19,8 +19,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://hakimindustries.com/stuffedbeaver"
-Bug_Reports = "https://hakimindustries.com/stuffedbeaver/issues"
+Homepage = "https://github.com/pheedme-mtl/stuffed-beaver"
+Bug_Reports = "https://github.com/pheedme-mtl/stuffed-beaver/issues"
 
 [build-system]
 requires = ["setuptools>=61.0"]

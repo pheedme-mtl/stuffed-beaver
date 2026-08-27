@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Stuffed Beaver
 Upstream-Contact: Hakim Industries <hakim@hakimindustries.com>
-Source: https://hakimindustries.com/stuffedbeaver
+Source: https://github.com/pheedme-mtl/stuffed-beaver
 
 Files: *
 Copyright: 2026 Hakim Industries

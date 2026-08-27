@@ -1,0 +1,14 @@
+arcman.py usr/lib/stuffedbeaver/
+archiver.py usr/lib/stuffedbeaver/
+archivesearch.py usr/lib/stuffedbeaver/
+archivemount.py usr/lib/stuffedbeaver/
+batchconvert.py usr/lib/stuffedbeaver/
+damm.py usr/lib/stuffedbeaver/
+deps.py usr/lib/stuffedbeaver/
+formats.py usr/lib/stuffedbeaver/
+progress.py usr/lib/stuffedbeaver/
+version.py usr/lib/stuffedbeaver/
+packaging/classic/stuffed-beaver usr/bin/stuffed-beaver
+data/stuffed-beaver.svg usr/share/icons/hicolor/scalable/apps/stuffed-beaver.svg
+data/stuffed-beaver.svg usr/share/pixmaps/stuffed-beaver.svg
+data/stuffed-beaver.desktop usr/share/applications/stuffed-beaver.desktop
